@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <title>JMR541 Wi-Fi Repeater</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 14px 28px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 1.2rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+    .subtitle { font-size: 0.8rem; color: var(--muted); margin: 2px 0 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--danger); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 420px) { .stats { grid-template-columns: 1fr; } }
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); display: block; }
+    .stat-val { font-size: 0.95rem; font-weight: 600; margin-top: 2px; word-break: break-word; }
+
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090e1a;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .pw-input { padding-right: 64px; }
+    .toggle-pw {
+      position: absolute;
+      right: 6px;
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      flex: 1 1 140px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn.danger { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .banner.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 class="title">JMR541 Wi-Fi Repeater</h1>
+        <p class="subtitle">BSNL Fiber Bridge &bull; LTE Disabled</p>
+      </div>
+      <div class="pill"><span class="dot" id="conn_dot"></span><span id="conn_text">Checking</span></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Live Status</h2>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Upstream SSID</span><div class="stat-val" id="st_up_ssid">-</div></div>
+        <div class="stat"><span class="stat-label">Upstream IP</span><div class="stat-val" id="st_up_ip">-</div></div>
+        <div class="stat"><span class="stat-label">Signal Strength</span><div class="stat-val" id="st_sig">-</div></div>
+        <div class="stat"><span class="stat-label">Extended SSID</span><div class="stat-val" id="st_ap_ssid">-</div></div>
+        <div class="stat"><span class="stat-label">Connected Clients</span><div class="stat-val" id="st_clients">0</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" type="button" onclick="loadStatus()">Refresh</button>
+        <button class="btn danger" type="button" onclick="rebootDevice()">Reboot JMR541</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Repeater Setup</h2>
+      <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+        <button class="btn secondary" id="btn_scan" type="button" onclick="scanWifi()">Scan Upstream Wi-Fi</button>
+      </div>
+      <div class="field">
+        <label for="net_list">Detected 2.4 GHz Networks</label>
+        <select id="net_list" onchange="if(this.value) document.getElementById('up_ssid').value=this.value">
+          <option value="">Tap "Scan Upstream Wi-Fi" to list networks</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="up_ssid">Upstream SSID (BSNL Fiber)</label>
+        <input id="up_ssid" type="text" autocomplete="off" placeholder="e.g. BSNL_HOME">
+      </div>
+      <div class="field">
+        <label for="up_psk">Upstream Password</label>
+        <div class="input-wrap">
+          <input class="pw-input" id="up_psk" type="password" autocomplete="new-password" placeholder="BSNL Wi-Fi password">
+          <button class="toggle-pw" type="button" onclick="togglePw('up_psk', this)">Show</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ap_ssid">Extended Repeater SSID</label>
+        <input id="ap_ssid" type="text" autocomplete="off" placeholder="e.g. Lovnish_Extended">
+      </div>
+      <div class="field">
+        <label for="ap_psk">Extended Repeater Password (min 8 chars)</label>
+        <div class="input-wrap">
+          <input class="pw-input" id="ap_psk" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+          <button class="toggle-pw" type="button" onclick="togglePw('ap_psk', this)">Show</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn_apply" type="button" onclick="applyConfig()">Save &amp; Connect</button>
+      </div>
+      <div class="banner" id="msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <footer>&copy; 2027 Lovnish Verma. Open-source project.</footer>
+  </div>
+
+  <script>
+    const CGI = '/cgi-bin/repeater.cgi';
+
+    function setBanner(text, type) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = 'banner show' + (type ? ' ' + type : '');
+    }
+
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    async function loadStatus() {
+      const dot = document.getElementById('conn_dot');
+      const txt = document.getElementById('conn_text');
+      try {
+        const r = await fetch(CGI + '?action=status');
+        const d = await r.json();
+        if (!d.ok) {
+          dot.className = 'dot err';
+          txt.textContent = d.error === 'unauthorized' ? 'Login Required' : 'Error';
+          return;
+        }
+        const connected = d.upstream_ip && d.upstream_ip !== 'disconnected';
+        dot.className = 'dot ' + (connected ? 'ok' : '');
+        txt.textContent = connected ? 'Connected' : 'Disconnected';
+        document.getElementById('st_up_ssid').textContent = d.upstream_ssid || '-';
+        document.getElementById('st_up_ip').textContent = d.upstream_ip || '-';
+        document.getElementById('st_sig').textContent = d.upstream_signal || '-';
+        document.getElementById('st_ap_ssid').textContent = d.ap_ssid || '-';
+        document.getElementById('st_clients').textContent = d.clients ?? 0;
+      } catch (e) {
+        dot.className = 'dot err';
+        txt.textContent = 'Offline';
+      }
+    }
+
+    async function scanWifi() {
+      const btn = document.getElementById('btn_scan');
+      btn.disabled = true;
+      btn.textContent = 'Scanning...';
+      setBanner('Scanning 2.4 GHz channels...', '');
+      try {
+        const r = await fetch(CGI + '?action=scan');
+        const d = await r.json();
+        const sel = document.getElementById('net_list');
+        sel.innerHTML = '<option value="">-- Select a network --</option>';
+        (d.networks || []).forEach(n => {
+          const o = document.createElement('option');
+          o.value = n.ssid;
+          o.textContent = n.ssid + (n.signal ? ' (' + n.signal + ')' : '');
+          sel.appendChild(o);
+        });
+        setBanner('Found ' + (d.networks ? d.networks.length : 0) + ' network(s).', 'ok');
+      } catch (e) {
+        setBanner('Scan failed. Check connection to JMR541.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Scan Upstream Wi-Fi';
+      }
+    }
+
+    async function applyConfig() {
+      const up_ssid = document.getElementById('up_ssid').value.trim();
+      const up_psk = document.getElementById('up_psk').value;
+      const ap_ssid = document.getElementById('ap_ssid').value.trim();
+      const ap_psk = document.getElementById('ap_psk').value;
+      if (!up_ssid || !ap_ssid || ap_psk.length < 8) {
+        setBanner('Enter both SSIDs and an extended password (8+ chars).', 'err');
+        return;
+      }
+      const btn = document.getElementById('btn_apply');
+      btn.disabled = true;
+      btn.textContent = 'Applying...';
+      try {
+        const body = new URLSearchParams({ up_ssid, up_psk, ap_ssid, ap_psk });
+        const r = await fetch(CGI + '?action=apply', { method: 'POST', body });
+        const d = await r.json();
+        if (d.ok) {
+          setBanner('Settings saved. Reconnecting Wi-Fi...', 'ok');
+          setTimeout(loadStatus, 4000);
+        } else {
+          setBanner('Failed: ' + (d.error || 'unknown error'), 'err');
+        }
+      } catch (e) {
+        setBanner('Connection reset while applying Wi-Fi. Reconnect to extended SSID.', '');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save & Connect';
+      }
+    }
+
+    async function rebootDevice() {
+      if (!confirm('Reboot JMR541 now?')) return;
+      try {
+        await fetch(CGI + '?action=reboot');
+        setBanner('Rebooting JMR541... Please wait ~30 seconds.', '');
+      } catch (e) {
+        setBanner('Could not send reboot command.', 'err');
+      }
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>

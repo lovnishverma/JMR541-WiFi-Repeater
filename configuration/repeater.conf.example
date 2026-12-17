@@ -1,0 +1,21 @@
+# JMR541 Wi-Fi Repeater Configuration (/foxusr/repeater/repeater.conf)
+# Permissions must be 0600 (root read/write only)
+
+REPEATER_ENABLED=1
+UPSTREAM_IFACE=wlan0
+AP_IFACE=wlan1
+
+# Upstream BSNL Fiber Wi-Fi
+UPSTREAM_SSID="BSNL_HOME"
+UPSTREAM_PSK="CHANGE_ME"
+
+# Downstream Extended Wi-Fi
+AP_SSID="Lovnish_Extended"
+AP_PSK="CHANGE_ME_MIN_8_CHARS"
+AP_CHANNEL=6
+
+# Downstream LAN / DHCP
+AP_IP="192.168.225.1"
+AP_NETMASK="255.255.255.0"
+DHCP_START="192.168.225.20"
+DHCP_END="192.168.225.250"
