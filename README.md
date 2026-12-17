@@ -7,6 +7,9 @@ Reverse engineering and open-source firmware implementation converting a **JioFi
 - **Platform:** Qualcomm `MDM9607` (`LE.BR.1.3.1-05110-9x50`, Linux `3.18.20 preempt mod_unload ARMv7 p2v8`) + **Realtek RTL8189ES** SDIO Wi-Fi (`024C:8179`).
 - **Solution:** Preserved stock `aboot`, `boot.img`, `recovery`, and all modem/calibration partitions; added a concurrent-mode `rtl8189es-concurrent.ko` + static `wpa_supplicant` (`wlan0` STA) + static `hostapd` (`wlan1` AP bridged to `bridge0`) + `dnsmasq` + `iptables` NAT + responsive web dashboard at `http://192.168.225.1:8080/`.
 
+## Web Dashboard (`http://192.168.225.1:8080/`)
+![JMR541 Wi-Fi Repeater Web Dashboard](docs/images/repeater-ui.png)
+
 ## Repository Structure
 - [docs/hardware-research.md](docs/hardware-research.md) — SoC, kernel, NAND, and RTL8189ES hardware verification
 - [docs/wireless-feasibility.md](docs/wireless-feasibility.md) — Driver ABI and repeater architecture analysis
