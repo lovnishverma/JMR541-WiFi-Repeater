@@ -1,19 +1,10 @@
-# Firmware binary blobs & extracted rootfs cache (do not commit large binaries)
+# Temporary extracted stock firmware cache (keep local for Fastboot recovery)
 research/firmware_cache/
-*.img
-*.zip
-*.bin
-zImage
-Image
 
-# Local build artifacts
-firmware/build/
+# Intermediate compiler artifacts
 *.o
 *.ko.cmd
 *.mod.c
-
-# Live device logs / credentials
-research/live-device-audit.txt
 *.log
 *.key
 *.pem
