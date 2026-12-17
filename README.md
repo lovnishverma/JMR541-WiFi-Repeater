@@ -10,6 +10,8 @@ Reverse engineering and open-source firmware implementation converting a **JioFi
 - **Solution:** Preserved stock `aboot`, `boot.img`, `recovery`, and all modem/calibration partitions; added a concurrent-mode `rtl8189es-concurrent.ko` + static `wpa_supplicant` (`wlan0` STA) + static `hostapd` (`wlan1` AP bridged to `bridge0`) + `dnsmasq` + `iptables` NAT + responsive web dashboard at `http://192.168.225.1:8080/`.
 
 ## Web Dashboard (`http://192.168.225.1:8080/`)
+- **Default Login:** `administrator` / `administrator` (configured in `/etc/httpd-repeater.conf` — recommended to change if untrusted guests share the network).
+
 <img width="1917" height="1012" alt="image" src="https://github.com/user-attachments/assets/25cd8270-40c0-4bb3-964d-4d8b449a5a21" />
 
 ![JMR541 Wi-Fi Repeater Web Dashboard](docs/images/repeater-ui.png)
