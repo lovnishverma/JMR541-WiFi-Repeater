@@ -9,6 +9,7 @@ Reverse engineering and open-source firmware implementation converting a **JioFi
 
 ## Web Dashboard (`http://192.168.225.1:8080/`)
 <img width="1917" height="1012" alt="image" src="https://github.com/user-attachments/assets/25cd8270-40c0-4bb3-964d-4d8b449a5a21" />
+
 ![JMR541 Wi-Fi Repeater Web Dashboard](docs/images/repeater-ui.png)
 
 ## Repository Structure
