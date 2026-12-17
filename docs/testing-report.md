@@ -19,6 +19,18 @@
 | **ICMP Ping (`8.8.8.8`)** | **PASS** | 3/3 packets received, 0% loss, min 77 ms / avg 85 ms / max 97 ms |
 | **HTTPS End-to-End** | **PASS** | `https://www.google.com` returned `HTTP 200` routed solely via `192.168.225.1` |
 
-## 3. Known Limitations & Items for Home BSNL Soak Test
+## 3. Throughput Benchmark (Fast.com)
+
+| Connection Path | Measured Speed | Notes |
+| :--- | :--- | :--- |
+| **Direct Wi-Fi (to upstream router)** | **53 Mbps** | Single hop |
+| **Via JMR541 Repeater (`wlan0` STA + `wlan1` AP)** | **19 Mbps** | Two-hop single-radio 2.4 GHz 1x1 802.11n |
+
+**Why 53 Mbps → 19 Mbps is expected on this hardware:**
+1. **Single-radio half-duplex penalty (~50% ceiling):** `wlan0` and `wlan1` share one 2.4 GHz 1x1 `RTL8189ES` radio; every packet is received and re-transmitted on the same radio.
+2. **20 MHz 802.11n PHY rate (`72/65 Mbps`):** With 802.11 framing, ACKs, and two-hop contention, 19–22 Mbps is near the practical limit.
+3. **Channel matching tip:** `repeater.sh` defaults to `AP_CHANNEL=6`; matching `AP_CHANNEL` to the upstream BSNL router's channel avoids single-radio channel-hopping overhead.
+
+## 4. Known Limitations & Items for Home BSNL Soak Test
 - **Special-character SSIDs:** SSIDs containing non-ASCII Unicode characters (e.g., curly apostrophe `’`) or trailing spaces are hex-escaped by `iw scan`; use standard ASCII SSIDs for upstream configuration.
 - **Pending Home Verification:** Long-duration soak test, throughput benchmark vs direct BSNL Fiber, and BSNL router reboot recovery should be validated once connected to the target `BSNL_HOME` router.
