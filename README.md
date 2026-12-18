@@ -11,6 +11,20 @@ Reverse engineering and open-source firmware solution that converts a **JioFi 3 
 
 ---
 
+## What This Project Does
+
+The **JioFi 3 (`JMR541`)** is a compact, battery-powered 4G LTE pocket hotspot sold by Reliance Jio in India. Out of the box, it is intentionally limited:
+- **Cellular-only WAN:** Only routes internet from an active Jio 4G SIM (no Wi-Fi-to-Wi-Fi repeater or range-extender mode).
+- **Single-mode stock Wi-Fi driver:** Its stock `rtl8189es.ko` kernel module was compiled without `VXD`/`VAP`/`CONCURRENT_MODE`, and `hostapd`/`wpa_supplicant` are omitted from the rootfs.
+- **Locked-down web server:** Foxconn's `thttpd` restricts custom endpoints (`403 Forbidden`) and the stock `udhcpc.script` omits gateway/DNS setup.
+
+**What this firmware adds (preserving stock `boot.img`, `aboot`, `recovery`, and modem/IMEI partitions):**
+- Cross-compiled `rtl8189es-concurrent.ko` (`CONFIG_CONCURRENT_MODE` + `CONFIG_IOCTL_CFG80211`) enabling simultaneous `wlan0` (STA) + `wlan1` (AP) on the single 2.4 GHz radio.
+- Static `wpa_supplicant` + `hostapd` (`libnl-tiny`), `dnsmasq`, and `iptables` NAT (`bridge0 -> wlan0`) so **any** 2.4 GHz Wi-Fi router can be extended without WDS.
+- Mobile-friendly web dashboard at `http://192.168.225.1:8080/` to scan networks, configure upstream/extended SSIDs, monitor signal strength (`dBm`), and reboot.
+
+---
+
 ## Hardware (`JioFi 3 JMR541`)
 
 | Front | Back (Label & Slots) |
@@ -91,6 +105,16 @@ Reverse engineering and open-source firmware solution that converts a **JioFi 3 
 
 ---
 
+## LED Indicators
+
+| State | Out of the Box (Stock) | After Flashing (`system-repeater.img`) |
+| :--- | :--- | :--- |
+| **Normal Boot / Running** | Power/Battery + Wi-Fi LED ON; LTE LED blinks/red without SIM | Power/Battery + Wi-Fi LED ON (`bridge0` + `wlan1` AP active; LTE unused) |
+| **Charging (Deep-Discharged)** | Red battery LED blinks until cell voltage recovers | Unchanged (stock PMIC/battery safety preserved) |
+| **Fastboot Mode** | All LEDs turn **RED** (hold Reset pinhole + plug USB without battery) | Unchanged (`aboot` `V065` Fastboot intact for instant recovery) |
+
+---
+
 ## Documentation & Repository Map
 
 | Path | Description |
@@ -105,6 +129,51 @@ Reverse engineering and open-source firmware solution that converts a **JioFi 3 
 | [configuration/](configuration/) | `repeater.sh` service manager and `repeater.conf.example` |
 | [web-dashboard/](web-dashboard/) | Mobile-friendly `repeater.html` UI and `repeater.cgi` backend |
 | [scripts/](scripts/) | Windows 11 read-only USB, network, device, and checksum audit scripts |
+
+---
+
+## Frequently Asked Questions
+
+<details>
+<summary><strong>Do I need a Jio SIM card or active mobile recharge?</strong></summary>
+
+No. The repeater works with **no SIM card** inserted and never uses cellular LTE data for internet routing.
+</details>
+
+<details>
+<summary><strong>Which upstream routers are supported?</strong></summary>
+
+**Any** 2.4 GHz WPA2-PSK router or hotspot—including BSNL Fiber, JioFiber, Airtel Xstream, TP-Link, D-Link, ASUS, and Android/iPhone hotspots. Because it uses routed NAT (`MASQUERADE` on `wlan0`), the upstream router does not need WDS or 4-address support. *(Note: Avoid non-ASCII Unicode characters or trailing spaces in the upstream SSID.)*
+</details>
+
+<details>
+<summary><strong>Why is the repeater speed (~19 Mbps) lower than direct Wi-Fi (~53 Mbps)?</strong></summary>
+
+The JMR541 has a single 2.4 GHz 1x1 `RTL8189ES` radio shared by both `wlan0` (upstream) and `wlan1` (downstream). Because Wi-Fi is half-duplex, every packet is transmitted twice over the same radio, cutting theoretical throughput roughly in half. Matching `AP_CHANNEL` in `/usr/sbin/repeater.sh` to your upstream router's channel avoids channel-switching overhead.
+</details>
+
+<details>
+<summary><strong>Why do I use port :8080 instead of http://192.168.225.1/repeater.html?</strong></summary>
+
+Foxconn's stock `thttpd` on port `80` enforces a hardcoded URL whitelist and returns `403 Forbidden` for custom pages. The repeater dashboard runs on `busybox httpd` at `http://192.168.225.1:8080/` with Basic Auth (`administrator` / `administrator`).
+</details>
+
+<details>
+<summary><strong>What if the device won't boot (05C6:900E) or I want to revert to stock?</strong></summary>
+
+Unplug USB and remove the battery for 10 seconds to clear RAM, then hold the **Reset** pinhole while plugging in USB until all LEDs turn **RED** (Fastboot mode) and run:
+```powershell
+fastboot erase system
+fastboot flash system .\firmware\stock\system.img
+fastboot reboot
+```
+</details>
+
+---
+
+## Disclaimer
+
+This custom firmware is unofficial, not affiliated with or supported by Reliance Jio or Foxconn, and modifying device software may void your warranty. Only the `system` (`mtd23`) partition is modified—bootloaders (`sbl`, `aboot`), `boot.img`, `recovery`, `recoveryfs`, and modem/IMEI/calibration partitions remain untouched. Always keep your battery charged **> 40%** before flashing, keep `firmware/stock/system.img` on hand for Fastboot recovery, and verify SHA-256 checksums against [docs/recovery-procedure.md](docs/recovery-procedure.md) before flashing.
 
 ---
 
