@@ -7,7 +7,7 @@
 - **Extended AP:** `test` (Channel 6, 802.11n WPA2-Personal)
 - **Downstream Client:** Windows 11 (`Intel Wi-Fi 6E AX211`, IP `192.168.225.161`, Gateway `192.168.225.1`)
 
-## 2. Observed Results
+## 2. Observed Connectivity Results
 
 | Check | Result | Observed Evidence |
 | :--- | :--- | :--- |
@@ -29,8 +29,9 @@
 **Why 53 Mbps → 19 Mbps is expected on this hardware:**
 1. **Single-radio half-duplex penalty (~50% ceiling):** `wlan0` and `wlan1` share one 2.4 GHz 1x1 `RTL8189ES` radio; every packet is received and re-transmitted on the same radio.
 2. **20 MHz 802.11n PHY rate (`72/65 Mbps`):** With 802.11 framing, ACKs, and two-hop contention, 19–22 Mbps is near the practical limit.
-3. **Channel matching tip:** `repeater.sh` defaults to `AP_CHANNEL=6`; matching `AP_CHANNEL` to the upstream BSNL router's channel avoids single-radio channel-hopping overhead.
+3. **Channel matching tip:** `repeater.sh` defaults to `AP_CHANNEL=6`; matching `AP_CHANNEL` to your upstream router's channel avoids single-radio channel-hopping overhead.
 
-## 4. Known Limitations & Items for Home BSNL Soak Test
+## 4. Known Limitations & Recommendations
 - **Special-character SSIDs:** SSIDs containing non-ASCII Unicode characters (e.g., curly apostrophe `’`) or trailing spaces are hex-escaped by `iw scan`; use standard ASCII SSIDs for upstream configuration.
-- **Pending Home Verification:** Long-duration soak test, throughput benchmark vs direct BSNL Fiber, and BSNL router reboot recovery should be validated once connected to the target `BSNL_HOME` router.
+- **2.4 GHz Only:** The JMR541's `RTL8189ES` radio supports 2.4 GHz (`802.11b/g/n`) only, so ensure your upstream router's 2.4 GHz band is enabled.
+- **Long-Duration Soak:** Validate multi-hour stability, thermal behavior, and automatic reconnection after an upstream router reboot in your target deployment.
