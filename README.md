@@ -4,6 +4,12 @@ Reverse engineering and open-source firmware implementation converting a **JioFi
 
 > **First Public Open-Source JMR541 Repeater:** Previously published JMR541 repositories (`jiofiunlocked`, `JIOFI-3-JMR541-Firmware`) focused only on SIM-unlocking or stock partition dumps. To our knowledge across public GitHub/XDA resources, this is the first documented, reproducible, working concurrent `STA + AP` wireless repeater implementation for the **JioFi 3 JMR541** (`FXN_JMR541_R3.10` / Realtek `RTL8189ES`).
 
+## Hardware (JioFi 3 JMR541)
+
+| Front | Back (Label & Slots) |
+| :---: | :---: |
+| ![JioFi JMR541 Front](docs/images/front.jpeg) | ![JioFi JMR541 Back](docs/images/back.jpeg) |
+
 ## Engineering Conclusion
 **A. FEASIBLE (Verified on Live Hardware)**
 - **Platform:** Qualcomm `MDM9607` (`LE.BR.1.3.1-05110-9x50`, Linux `3.18.20 preempt mod_unload ARMv7 p2v8`) + **Realtek RTL8189ES** SDIO Wi-Fi (`024C:8179`).
