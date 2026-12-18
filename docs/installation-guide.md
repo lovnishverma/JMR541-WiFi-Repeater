@@ -8,7 +8,7 @@ This guide covers flashing `system-repeater.img` onto your **JioFi 3 (JMR541)** 
 - **Safety Backup:** Verify stock `system.img` is present at `firmware/stock/system.img` per [recovery-procedure.md](recovery-procedure.md)
 
 ## 2. Obtain or Build `system-repeater.img`
-- **Option A (Prebuilt):** Download `system-repeater.img` from the [GitHub Releases](../../releases) page (or use `firmware/build/system-repeater.img` in this repo) and verify its SHA-256:
+- **Option A (Prebuilt):** Download `system-repeater.img` from the [GitHub Releases page](https://github.com/lovnishverma/JMR541-WiFi-Repeater/releases/tag/v1.0.0) (or use `firmware/build/system-repeater.img` in this repo) and verify its SHA-256:
   ```powershell
   .\scripts\firmware-verification.ps1 -TargetPath .\firmware\build\system-repeater.img -ExpectedSha256 815751621e14f20a2088ea7be496c079cd2a54b98cca22dba506bf49bba33f38
   ```
